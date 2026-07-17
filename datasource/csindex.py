@@ -1,4 +1,6 @@
 # 下载中证数据
+import os
+
 import requests
 from config import (
     BASE_URL,
@@ -68,16 +70,33 @@ class CSIndexDownloader():
     def get_download_url(self, index_code):
         return f"{DOWNLOAD_BASE_URL}/{index_code}indicator.xls"
 
-    def download_excel(self, index_code: str, save_path: str):
+    def download_excel(self, index_code: str, index_name: str):
+        """
+        下载估值Excel
+        :param index_code:
+        :param save_path:
+        :return: 下载后文件路径
+        """
+
         url = self.get_download_url(index_code)
         response = self._request(url)
-        response.raise_for_status()
 
         if response is None:
             return None
+        # 创建temp 目录
+        os.makedirs("temp", exist_ok=True)
+
+        # 文件名安全处理
+        safe_name = (
+            index_name.replace("/", "_").replace("\\", "_").replace(" ", "_")
+        )
+
+        filename = f"{index_code}_{safe_name}.xls"
+
+        save_path = os.path.join("temp", filename)
 
         with open(save_path, 'wb') as f:
             f.write(response.content)
 
         print(f"Download Success: {save_path}")
-        return save_path
+        return index_code,safe_name,save_path

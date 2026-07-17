@@ -1,7 +1,7 @@
 from pathlib import Path
 
 from config import TEMP_DIR
-from datasource.download import CSIndexDownloader
+from datasource.csindex import CSIndexDownloader
 # from database.db import Database
 
 
@@ -19,18 +19,14 @@ def main():
     target = index_list[0]
 
     print(target)
+    file_path = downloader.download_excel(target["index_code"],target["index_name"])
 
     # 临时目录
-    Path(TEMP_DIR).mkdir(exist_ok=True)
-
-    save_path = f"{TEMP_DIR}/{target['index_code']}.xls"
-
-    downloader.download_excel(
-        target["index_code"],
-        save_path
-    )
-
-    print("下载完成")
+    if file_path is None:
+        print("下载失败")
+        return
+    print(file_path)
+    return file_path
 
 
 if __name__ == "__main__":
